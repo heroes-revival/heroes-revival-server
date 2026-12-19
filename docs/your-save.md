@@ -6,7 +6,7 @@ Your progress lives in the `save` folder next to `play`:
 |---|---|
 | `account.json` | Your progress: name, level, currencies, cards and so on. Plain text you can open. |
 | `backups/` | A copy of your save from before each of your last 10 starts of `play` or changes in the account editor, together. |
-| `server.log` | What happened during play. Useful when reporting a problem. |
+| `server.log` | What happened during play. Look here first when something goes wrong. |
 
 ## It saves by itself
 

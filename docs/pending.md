@@ -2,9 +2,9 @@
 
 Of most use right now:
 
-1. **Play and report** the parts marked "automatic tests only" in [status.md](status.md). No code needed.
+1. **Play and check** the parts marked "automatic tests only" in [status.md](status.md). No code needed.
 2. **A tool that prepares `game-files`** from the player's own copy ([game-files.md](game-files.md)).
-3. **Try the 64-bit app** on other phones and report how it goes.
+3. **Try the 64-bit app** on other phones.
 4. **Runes** and the smaller gaps.
 
 Parts of the game the server does not handle yet, for anyone who wants to pick one up. Each entry says

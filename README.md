@@ -14,9 +14,8 @@ original game's makers in any way.
 > no computer, no internet. Follow its [step by step guide](https://github.com/heroes-revival/heroes-revival-patcher/blob/main/docs/player-guide.md). The rest of this page is for playing with the server on a computer, to change its
 > settings, use the trainer or work on it.
 >
-> **Looking for maintainers.** The person who started this project is not continuing it, so issues and
-> pull requests may stay without an answer. You do not need to wait: copy it ("fork"), change it and
-> share your version. See [CONTRIBUTING.md](CONTRIBUTING.md).
+> **Finished, not maintained.** There is no support, and issues and pull requests are closed. You are free to copy
+> the project ("fork"), change it and share your version. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## The projects
 
@@ -145,7 +144,7 @@ step and limits: **[docs/trainer.md](docs/trainer.md)**. You can then
 | `play` says the game files are not in place | Run `play check`. Usually it is `game-files/game-files/` |
 | Black areas or missing texts on an emulator | Use the app made by the patcher, and the [settings that worked](docs/status.md#ldplayer-settings-that-worked) |
 | Windows warns about an unknown program | The programs are not signed by a company. Compare them with `SHA256SUMS.txt` in the release, or build them yourself |
-| Anything else | Open an issue with what you did and the end of `save/server.log` |
+| Anything else | Look at the end of `save/server.log`: it says what the game asked for and what went wrong |
 
 ## Building it yourself
 
@@ -165,17 +164,20 @@ The result is a single file with no other requirements.
 - [Settings](docs/configuration.md): everything `config.jsonc` can change.
 - [How it works](docs/how-it-works.md): a plain picture of what happens when you play.
 - [Why Go](docs/why-go.md): why this server is written the way it is.
-- [Pending work](docs/pending.md): what is missing and where to start. Begin here to help.
+- [Pending work](docs/pending.md): what is missing and where to start. Begin here to continue the project.
 - [Porting guide](docs/porting-guide.md): how to add a part of the game, with a full example.
 - [Playing without a computer](docs/without-a-computer.md): how the server runs inside the app.
-- [Contributing](CONTRIBUTING.md)
+- [Changing the project](CONTRIBUTING.md)
 
-## Legal
+## Legal and copyright
 
-This project contains only code written by its contributors. It contains no code, pictures, sounds, data
-or names taken from the original game, and it never downloads them. Each player supplies their own copy.
-It is not affiliated with, endorsed by or connected to the original game's publisher or rights holders.
-Trademarks belong to their owners.
+- **Unofficial fan project, with no commercial purpose.** It is not affiliated with, authorized, endorsed or sponsored by
+  the original game's developers, publisher or rights holders.
+- **The game is not here.** This repository has no code, pictures, sounds or data taken from it, and the program never downloads them. Each player supplies their own copy. The game, its characters, names, pictures, music and texts belong to their
+  respective owners. All trademarks belong to their owners and, where they appear, only say what the software works with.
+- **The license below covers only this project's own code.** It gives no rights over the game. Please do not share the
+  game, its files or an app that has the game inside, and follow the laws of your country.
+- **No warranty.** The software is provided as it is; you use it at your own risk.
 
 ## License
 

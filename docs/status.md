@@ -1,8 +1,8 @@
 # What works and what does not
 
-As of version 1.2.0. "Played" means a person did it in the real game with this server. "Automatic tests
+As of version 1.2.1. "Played" means a person did it in the real game with this server. "Automatic tests
 only" means the code is there and its tests pass, but nobody has confirmed it in the game yet: it may
-work perfectly or show a problem. Reports of either are welcome.
+work perfectly or show a problem.
 
 ## Where the game runs
 

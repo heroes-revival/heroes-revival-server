@@ -36,7 +36,7 @@ and sends the same answer again instead of giving the reward twice.
 
 If the game asks for something the server does not know yet, the server writes it to the log
 (`save/server.log`, lines starting with `UNKNOWN CALL`) and, by default, answers with an empty "OK" so the
-game can try to carry on. Reports of these lines help a lot.
+game can try to carry on. These lines show what is still missing.
 
 ## Downloads
 

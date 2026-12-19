@@ -57,7 +57,7 @@ real game data in tests or in this repository.
 go test ./...
 ```
 
-## 5. Ask for a review
+## 5. Share it
 
-Open a pull request with what the request does, how you checked it, and anything you are unsure about.
-If you tested it on a real phone, say so, and say what you saw.
+The original project is closed to pull requests, so publish the change in your own fork. Say what the request does,
+how you checked it, and anything you are unsure about. If you tested it on a real phone, say what you saw.
