@@ -78,7 +78,7 @@ if L > M:  same loop with card.exceed_limit_growth_type for levels M+1 .. L
 `rarity_bonus` by rarity index 0..9: `0,0,0,1,1,2,2,2,2,2` (CONFIRMED values in the client).
 No interpolation, no floats. A missing zone row aborts the computation.
 
-## 5. Fusion (fusion)
+## 5. Fusion
 
 Feeding 1..5 material cards to a receiver card (CONFIRMED, native preview):
 
@@ -107,6 +107,15 @@ An evolution recipe names the source card, the target card, required materials
 (by attribute and minimum level, plus items) and a Bits price; the preview price uses
 the real levels involved. The result is a new card row at level 1 of the target card
 (CONFIRMED structure; full recipe table semantics INFERRED).
+
+```text
+cost (Bits) = 200 × (level of the card + levels of all the materials)
+```
+
+**Limit break:** a card at its level limit plus one identical card raises the limit by 5, up to 4 times. The original price
+is UNKNOWN; this server charges 10,000 Bits by default. Recipes with other cards or items existed.
+
+**Sale:** the card table's sell price × the card's level, in Bits.
 
 ## 7. Inventory capacity
 
