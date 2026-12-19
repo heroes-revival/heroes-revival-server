@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account editor</title>
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+:root { color-scheme: light dark; --line: #8886; --soft: #8882; --go: #1769d2; }
+* { box-sizing: border-box }
+body { font: 16px/1.45 system-ui, sans-serif; max-width: 60rem; margin: 0 auto; padding: 1rem 1rem 6rem }
+h1 { font-size: 1.5rem; margin: .5rem 0 } h2 { font-size: 1.15rem; margin: 2rem 0 .5rem }
+p { margin: .4rem 0 } .note { opacity: .8 }
+input, button { font: inherit; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: .4rem; min-width: 0 }
+button { cursor: pointer } button.go { background: var(--go); color: #fff; border-color: var(--go) }
+button:disabled { opacity: .5; cursor: default }
+:focus-visible { outline: 3px solid var(--go); outline-offset: 1px }
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .8rem }
+.fields label { display: grid; gap: .2rem } .fields small { opacity: .75 }
+.row { display: flex; gap: .6rem; align-items: center; padding: .4rem; border-bottom: 1px solid var(--line) }
+.row > div { flex: 1; min-width: 0 } .row small { display: block; opacity: .75 }
+.row img { width: 3.2rem; height: 3.2rem; object-fit: cover; object-position: 50% 25%; border-radius: .3rem; background: var(--soft) }
+.row input { width: 5rem } .list { max-height: 26rem; overflow: auto; border: 1px solid var(--line); border-radius: .4rem }
+.list:empty { display: none } .search { width: 100%; margin: .4rem 0 }
+footer { position: fixed; inset: auto 0 0 0; background: Canvas; border-top: 1px solid var(--line); padding: .7rem 1rem }
+footer div { max-width: 58rem; margin: 0 auto; display: flex; gap: 1rem; align-items: center }
+footer p { flex: 1 } .bad { color: #d22 }
+@media (prefers-color-scheme: dark) { .bad { color: #ff8a8a } }
+</style>
+<h1>Account editor</h1>
+<p class="note">Close the game on your phone first. Change what you want, press Save, then open the game again. Every save here keeps a backup of how the account was.</p>
+
+<h2>Player</h2>
+<div class="fields" id="fields"></div>
+<p><label><input type="checkbox" id="energy"> Fill the energy <span class="note" id="energynow"></span></label></p>
+
+<h2>Add cards</h2>
+<p class="note" id="cardnote"></p>
+<input class="search" id="findcard" type="search" placeholder="Search cards by name or number" aria-label="Search cards">
+<div class="list" id="cards"></div>
+<h2>Cards to add</h2>
+<p class="note" id="none">None yet. Press Add on a card above.</p>
+<div class="list" id="chosen"></div>
+
+<h2>Items</h2>
+<input class="search" id="finditem" type="search" placeholder="Search items" aria-label="Search items">
+<div class="list" id="items"></div>
+
+<h2>Move your progress</h2>
+<p class="note">Copy the save to a file, or use one from another computer or phone. Loading a file replaces the account above; the current one is kept as a backup.</p>
+<p><a href="/editor/save" download="heroes-save.json"><button type="button" tabindex="-1">Copy save to a file</button></a>
+<button id="load">Load a save file</button><input type="file" id="file" accept=".json,application/json,application/octet-stream" hidden></p>
+
+<footer><div><p id="status" role="status">Loading...</p><button class="go" id="save" disabled>Save</button></div></footer>
+
+<script>
+const $ = id => document.getElementById(id)
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
+const number = (value, min, max, label) => { const i = el('input', { type: 'number', min, max, step: 1, value }); i.setAttribute('aria-label', label); return i }
+const FIELDS = [['name', 'Name'], ['level', 'Level'], ['bits', 'Bits'], ['coins', 'Coins (premium)'], ['friend_points', 'Friend points'], ['box_slots', 'Box size']]
+let account, cards = [], items = [], chosen = [], counts = {}
+
+const say = (text, bad) => { $('status').textContent = text; $('status').className = bad ? 'bad' : '' }
+const pending = () => say('Changes not saved yet.')
+
+function showAccount() {
+  const max = { level: account.max_level, box_slots: account.max_box_slots }
+  $('fields').replaceChildren(...FIELDS.map(([key, title]) => {
+    const i = key == 'name' ? el('input', { value: account.name, maxLength: account.max_name })
+      : number(account[key], key == 'level' || key == 'box_slots' ? 1 : 0, max[key] || account.max_money, title)
+    i.id = 'f_' + key; i.oninput = pending
+    return el('label', {}, title, i, el('small', { textContent: key == 'name' ? `up to ${account.max_name} characters` : `up to ${(max[key] || account.max_money).toLocaleString('en')}` }))
+  }))
+  $('energy').checked = false
+  $('energynow').textContent = `(now ${account.energy} of ${account.max_energy})`
+  $('cardnote').textContent = account.cards_allowed ? `You have ${account.card_count} cards. The box grows by itself when needed, up to ${account.max_box_slots}.`
+    : 'Finish the tutorial in the game first. Then cards can be added here.'
+  counts = {}; chosen = []
+  showCards(); showChosen(); showItems()
+}
+
+function picture(c) {
+  const i = el('img', { src: '/main_resource/' + c.picture, alt: '', loading: 'lazy' })
+  i.onerror = () => i.style.visibility = 'hidden'
+  return i
+}
+const about = c => el('div', {}, c.name, el('small', { textContent: `${c.stars} stars, up to level ${c.level_limit}, number ${c.id}` }))
+
+function showCards() {
+  const words = $('findcard').value.toLowerCase().split(/\s+/).filter(Boolean)
+  const found = words.length ? cards.filter(c => words.every(w => c.name.toLowerCase().includes(w) || String(c.id) == w)) : []
+  $('cards').replaceChildren(...found.slice(0, 100).map(c => {
+    const b = el('button', { textContent: 'Add', disabled: !account.cards_allowed })
+    b.setAttribute('aria-label', `Add ${c.name}, ${c.stars} stars, number ${c.id}`)
+    b.onclick = () => { chosen.push({ c, level: c.level_limit, count: 1 }); showChosen(); pending() }
+    return el('div', { className: 'row' }, picture(c), about(c), b)
+  }))
+  if (words.length && !found.length) $('cards').append(el('p', { className: 'row', textContent: 'No card found. The game may use another name for it, such as the Japanese one.' }))
+  if (found.length > 100) $('cards').append(el('p', { className: 'row', textContent: `${found.length - 100} more. Type more of the name.` }))
+}
+
+function showChosen() {
+  $('none').hidden = chosen.length > 0
+  $('chosen').replaceChildren(...chosen.map(x => {
+    const level = number(x.level, 1, x.c.level_limit, `Level of ${x.c.name}`), count = number(x.count, 1, account.max_box_slots, `Copies of ${x.c.name}`)
+    level.oninput = () => x.level = level.value; count.oninput = () => x.count = count.value
+    const b = el('button', { textContent: 'Remove' })
+    b.onclick = () => { chosen.splice(chosen.indexOf(x), 1); showChosen() }
+    return el('div', { className: 'row' }, picture(x.c), about(x.c), el('label', {}, 'Level ', level), el('label', {}, 'Copies ', count), b)
+  }))
+}
+
+function showItems() {
+  const word = $('finditem').value.trim().toLowerCase()
+  $('items').replaceChildren(...items.filter(i => i.name.toLowerCase().includes(word) || String(i.id) == word).map(i => {
+    const n = number(counts[i.id] ?? account.items[i.id] ?? 0, 0, account.max_items, `How many ${i.name}`)
+    n.oninput = () => { counts[i.id] = n.value; pending() }
+    return el('div', { className: 'row' }, el('div', {}, i.name, el('small', { textContent: `${i.description} (number ${i.id})` })), el('label', {}, 'You have ', n))
+  }))
+}
+
+// Empty boxes are left out; anything else must be a whole number.
+function whole(value, what) {
+  if (!/^\d+$/.test(String(value).trim())) throw new Error(`${what} must be a whole number.`)
+  return Number(value)
+}
+
+$('save').onclick = async () => {
+  $('save').disabled = true
+  try {
+    const change = { fill_energy: $('energy').checked, cards: [], items: [] }
+    for (const [key, title] of FIELDS) {
+      const v = $('f_' + key).value
+      if (v !== String(account[key])) change[key] = key == 'name' ? v : whole(v, title)
+    }
+    change.cards = chosen.map(x => ({ card: x.c.id, level: whole(x.level, `The level of ${x.c.name}`), count: whole(x.count, `The copies of ${x.c.name}`) }))
+    change.items = Object.entries(counts).map(([id, n]) => ({ item: Number(id), count: whole(n, 'Each item count') }))
+    say('Saving...')
+    const r = await fetch('/editor/change', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(change) })
+    const out = await r.json()
+    if (!r.ok) throw new Error('Nothing was changed: ' + out.error)
+    account = out.account; showAccount()
+    say('Saved. Open the game again to see it.')
+  } catch (e) {
+    say(e instanceof TypeError ? 'Could not reach play. Is its window still open?' : e.message, true)
+  }
+  $('save').disabled = false
+}
+$('load').onclick = () => $('file').click()
+$('file').onchange = async () => {
+  const file = $('file').files[0]
+  $('file').value = ''
+  if (!file) return
+  say('Loading...')
+  try {
+    const r = await fetch('/editor/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: await file.arrayBuffer() })
+    const out = await r.json()
+    if (!r.ok) throw new Error('Nothing was changed: ' + out.error)
+    account = out.account; showAccount()
+    say(`Loaded: ${account.name}, level ${account.level}. Open the game again to play.`)
+  } catch (e) {
+    say(e instanceof TypeError ? 'Could not reach play. Is its window still open?' : e.message, true)
+  }
+}
+$('findcard').oninput = showCards
+$('finditem').oninput = showItems
+$('energy').onchange = pending
+
+fetch('/editor/data').then(r => r.json()).then(d => {
+  account = d.account; cards = (d.cards || []).sort((a, b) => b.stars - a.stars || a.id - b.id); items = d.items || []
+  showAccount()
+  $('save').disabled = false
+  say(cards.length ? 'Ready.' : 'The game files are missing, so cards and items cannot be added.', !cards.length)
+}).catch(() => say('Could not load the account. Reload the page.', true))
+</script>
+</html>

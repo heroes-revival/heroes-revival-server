@@ -1,0 +1,24 @@
+# Game content: never commit any of it.
+game-files/
+*.apk
+*.ipa
+*.obb
+*.dat
+*.zip
+*.png
+*.ogg
+*.mp4
+*.AGS
+*.ags
+*.tbl
+texts_*.bin
+
+# Things each player creates by running play.
+/save/
+config.jsonc
+server.log
+
+# Build output.
+/play
+/play.exe
+/dist/
