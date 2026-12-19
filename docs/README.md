@@ -11,6 +11,7 @@ Everything known about how the game works, how its server works and what they sa
 | Change cards, items, level or currencies | [Trainer](trainer.md) |
 | Change the rules: shop, eggs, events, drops | [Settings](configuration.md) |
 | Understand the whole thing in five minutes | [How it works](how-it-works.md) |
+| Make a port, or a game of your own based on it | [Formulas](game/formulas.md), [battle](game/battle.md), [getting cards](game/getting-cards.md) and the [tables](game/tables.md). Use your own art, names and data: the original ones belong to their owners |
 | Continue the project | [Pending work](pending.md), then the [porting guide](porting-guide.md) |
 
 ## How the game works
