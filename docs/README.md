@@ -7,6 +7,7 @@ Everything known about how the game works, how its server works and what they sa
 | Goal | Start here |
 |---|---|
 | Play | The patcher's [step by step guide](https://github.com/heroes-revival/heroes-revival-patcher/blob/main/docs/player-guide.md) |
+| Know where the game files come from | [Where can I get the game files?](https://github.com/heroes-revival/heroes-revival-patcher/blob/main/docs/get-the-game-files.md) |
 | Know what works | [What works and what does not](status.md) |
 | Change cards, items, level or currencies | [Trainer](trainer.md) |
 | Change the rules: shop, eggs, events, drops | [Settings](configuration.md) |

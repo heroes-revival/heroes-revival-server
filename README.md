@@ -77,7 +77,7 @@ If your game files are in a zip, extract it inside this folder. The common mista
 `play check` (`.\play check` in PowerShell, `./play check` on macOS and Linux). It says `Game files are complete`, or lists what is missing.
 
 **This project does not include the game files, does not distribute them and cannot tell you where to
-get them.** They belong to the game's rights holders. [docs/game-files.md](docs/game-files.md) describes
+get them** ([why, and what could change](https://github.com/heroes-revival/heroes-revival-patcher/blob/main/docs/get-the-game-files.md)). They belong to the game's rights holders. [docs/game-files.md](docs/game-files.md) describes
 what the folder holds.
 
 To keep the files somewhere else, set `folders.game_files` in `config.jsonc`.

@@ -2,7 +2,8 @@
 
 The game downloads pictures, sounds and a data bundle from its server when it starts. Some of the
 server's own rules also need tables from the game (card stats, quests, enemies). All of that belongs to
-the game's rights holders, so **this project does not include it, share it or say where to get it.**
+the game's rights holders, so **this project does not include it, share it or say where to get it**
+([why, and what could change](https://github.com/heroes-revival/heroes-revival-patcher/blob/main/docs/get-the-game-files.md)).
 
 Each player supplies them from their own copy of the game. The folder is called `game-files` and sits
 next to `play`, so that `game-files/index.json` exists (the README has a picture of it). `play check`
