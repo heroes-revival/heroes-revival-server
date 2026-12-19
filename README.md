@@ -24,7 +24,7 @@ original game's makers in any way.
 | [heroes-revival-patcher](https://github.com/heroes-revival/heroes-revival-patcher) | **Start here to play.** Turns your copy of the game into an app that works again | Players |
 | **heroes-revival-server** (this one) | Plays the part of the old servers. Already inside the apps the patcher makes; run it on a computer to change settings, use the trainer or develop | Curious players, developers |
 | [heroes-revival-app64](https://github.com/heroes-revival/heroes-revival-app64) | The translator that lets the 32-bit game run on 64-bit phones. Already inside the patcher | Developers |
-| [dh-preservation-notes](https://github.com/heroes-revival/dh-preservation-notes) | Research notes: how the original game and its servers worked | Researchers, developers |
+| [Documentation index](docs/README.md) | How the game, its server and their requests work | Curious players, developers |
 
 None of them includes the game or its files.
 
@@ -158,6 +158,8 @@ go build -o play ./cmd/play        (on Windows: -o play.exe)
 The result is a single file with no other requirements.
 
 ## Learn more
+
+**[Documentation index](docs/README.md)**: every page, by subject. The most used:
 
 - [What works and what does not](docs/status.md), with the emulator settings.
 - [Trainer](docs/trainer.md): cards, items, levels and currencies.

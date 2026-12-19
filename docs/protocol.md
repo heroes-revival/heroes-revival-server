@@ -20,7 +20,8 @@ Every `params` object carries the same basic fields, plus the ones for that requ
 { "apiID": 39, "user_id": 123456789, "lang": "1", "sys": 2, "app_ver": "2.220", "quest_id": 4 }
 ```
 
-`apiID` is the request number. The game uses it to match each answer to its request.
+`sys` is the system (2 = Android), `lang` the language, and `protocol`, `ver` and `app_ver` never change within one version of the
+app. `apiID` is the request number. The game uses it to match each answer to its request.
 
 ## Answers
 
@@ -79,8 +80,37 @@ The list grows as handlers are added. Requests answered by this server today:
 | 36 | `itemAPI/use` | `s80000` | Uses one item (`item_id`, `count` 1, `context`). Small battery (1): half the maximum energy. Battery (2): full energy. Hard drive (3): 5 more box slots, up to `economy.max_box_slots`. Continue capsule (33): only in the battle in progress; the game itself restores the battle. Answer: energy, `max_digimon_count` and the full item list (the game rebuilds its bag from it). |
 | — | `pingAPI/ping` | empty | Keep-alive. |
 
-A wider description of the requests, written during the research phase, is being turned into this
-document request by request.
+How the game uses these calls at the first start: [first-start.md](game/first-start.md). Words used here: [glossary.md](game/glossary.md).
+
+### Fields the game sends
+
+Beyond the fields every request has. Calls not listed here send nothing else, or their fields are described above and below.
+
+| Number | Fields |
+|---|---|
+| 0 | `android_uiid`, `store_name` |
+| 5 | `gift_box_ids[]` |
+| 8 | `request_id`, `apply_context` |
+| 11 | `decks`, `use_deck_no`, `pvp_use_deck_no`, `pvp_def_use_deck_no` |
+| 12 | `sell_list[{user_card_id}]` |
+| 14 | `base_user_card_id`, `sacrifice_cards[{user_card_id}]` (1 to 5) |
+| 15 | `base_user_card_id`, `item_id`, `item_count`, `evolution_id`, `sacrifice_cards{user_card_id1..5}` |
+| 24 | `future` |
+| 25 | `gasha_id`, `multiple`, `offer_id`, `free` |
+| 29 | `shop_product_id`, `context`, `free_tickets` |
+| 33 | `name` |
+| 34 | `decks[]` |
+| 35 | `tutorial_step` |
+| 36 | `item_id`, `count`, `context` |
+| 39 | `quest_id`, `quest_area_id`, `friend_user_id`, `use_deck_no`, the auto battle flags, `enemy[]` |
+| 40 | quest, area, friend and team ids, `enemy[]`, `card[]`, `item[]`, `exp`, `gold`, `friend_point`, `missions_progress`, `fight_turns`, the time taken and some flags |
+| 44 | `quest_id`, `quest_area_id`, `continue_count`, `enemy[]`, `card[]`, `give_up_context` |
+| 46 | `invite_id`, `friends`, `fb`, `all`, `current_team`, `exclude[]` |
+| 88 | `send_login_bonus` |
+| ping | `user_bucket`, `o_type`, `aux`, `value` |
+
+Each entry of the file list in the answer to 50 has `file_name`, `mode`, `md5` and `lang`; the game downloads a file when its `md5`
+differs from the copy on the phone.
 
 ### Missions
 
@@ -131,3 +161,4 @@ Every arena call answers `S17001`. The arena is quest 18001, area 18002; opponen
 
 The bundle gets the arena quest (type 18, `min_level` and `has_leagues` 0, so no league table is needed), its text area and the `pvp_*` settings (free hourly refresh, prizes kept 14 days, friendly fights free).
 
+The matching rules, league tables and season prizes of the original arena are not known; the ones here were made for this server.
